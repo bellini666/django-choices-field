@@ -172,10 +172,7 @@ def test_field_types(subtests: pytest.Subtests):
             ]
         )
 
-    # ty doesn't fully support Django model fields yet.
-    # See: https://github.com/astral-sh/ty/issues/1018
     with subtests.test(msg="ty"):
-        pytest.xfail("ty doesn't support Django model fields yet")
         assert results.ty == snapshot(
             [
                 Result(
@@ -216,3 +213,88 @@ def test_field_types(subtests: pytest.Subtests):
                 ),
             ]
         )
+
+
+USAGE_CODE = """
+from typing import Generic, TypeVar
+
+from django.db import models
+from typing_extensions import assert_type
+
+from django_choices_field import IntegerChoicesField, TextChoicesField
+from django_choices_field.fields import IntegerChoicesFlagField
+from django_choices_field.types import IntegerChoicesFlag
+
+
+class TextEnum(models.TextChoices):
+    FOO = "foo", "Foo Description"
+
+
+class IntegerEnum(models.IntegerChoices):
+    FOO = 1, "Foo Description"
+
+
+class IntegerFlagEnum(IntegerChoicesFlag):
+    FOO = 1
+
+
+def text_or_none() -> TextEnum | None:
+    return None
+
+
+def integer_or_none() -> IntegerEnum | None:
+    return None
+
+
+def flag_or_none() -> IntegerFlagEnum | None:
+    return None
+
+
+T = TypeVar("T", bound=models.TextChoices)
+
+
+class GenericField(TextChoicesField[T], Generic[T]):
+    pass
+
+
+class FixedField(TextChoicesField[TextEnum]):
+    def __init__(self) -> None:
+        super().__init__(TextEnum, default=TextEnum.FOO)
+
+
+class MyModel(models.Model):
+    generic = GenericField(TextEnum)
+    fixed = FixedField()
+
+    class Meta:
+        app_label = "test"
+
+
+assert_type(MyModel().generic, TextEnum)
+assert_type(MyModel().fixed, TextEnum)
+
+TextChoicesField(TextEnum, null=True, default=None)
+IntegerChoicesField(IntegerEnum, null=True, default=None)
+IntegerChoicesFlagField(IntegerFlagEnum, null=True, default=None)
+
+TextChoicesField(TextEnum, null=True, default=text_or_none)
+IntegerChoicesField(IntegerEnum, null=True, default=integer_or_none)
+IntegerChoicesFlagField(IntegerFlagEnum, null=True, default=flag_or_none)
+
+# Invalid defaults
+TextChoicesField(TextEnum, default="foo")
+IntegerChoicesField(IntegerEnum, default=1)
+IntegerChoicesFlagField(IntegerFlagEnum, default=1)
+"""
+
+
+@pytest.mark.parametrize("checker", ["pyright", "mypy", "ty"])
+def test_field_usage_only_rejects_invalid_defaults(checker: str):
+    results: list[Result] = getattr(typecheck(USAGE_CODE), checker)
+
+    first_invalid = USAGE_CODE.splitlines().index("# Invalid defaults") + 2
+    assert {r.line for r in results if r.type == "error"} == {
+        first_invalid,
+        first_invalid + 1,
+        first_invalid + 2,
+    }
