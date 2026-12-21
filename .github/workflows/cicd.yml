@@ -93,10 +93,10 @@ jobs:
         uses: actions/checkout@v4
       - name: Install Poetry
         run: pipx install poetry
+      # No cache: it is shared with the tests job, and this job changes the virtualenv
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          cache: poetry
           python-version: '3.15'
       - name: Install Deps
         run: poetry install
