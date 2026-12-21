@@ -32,29 +32,39 @@ jobs:
           - 5.0.*
           - 5.1.*
           - 5.2.*
+          - 6.1.*
         python-version:
-          - '3.10'
           - '3.11'
           - '3.12'
           - '3.13'
           - '3.14'
+          - '3.15'
         exclude:
           # Django 4.2 only supports python 3.8-3.12
           - django-version: 4.2.*
             python-version: '3.13'
           - django-version: 4.2.*
             python-version: '3.14'
+          - django-version: 4.2.*
+            python-version: '3.15'
           # Django 5.0 only supports python 3.10-3.12
           - django-version: 5.0.*
             python-version: '3.13'
           - django-version: 5.0.*
             python-version: '3.14'
+          - django-version: 5.0.*
+            python-version: '3.15'
           # Django 5.1 only supports python 3.10-3.13
           - django-version: 5.1.*
             python-version: '3.14'
-          # Django 5.2 only supports python 3.10-3.13 (assuming)
+          - django-version: 5.1.*
+            python-version: '3.15'
+          # Django 5.2 only supports python 3.10-3.14
           - django-version: 5.2.*
-            python-version: '3.14'
+            python-version: '3.15'
+          # Django 6.1 only supports python 3.12-3.15
+          - django-version: 6.1.*
+            python-version: '3.11'
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -76,14 +86,37 @@ jobs:
         uses: codecov/codecov-action@v5
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+  typecheck-django-types:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Poetry
+        run: pipx install poetry
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          cache: poetry
+          python-version: '3.15'
+      - name: Install Deps
+        run: poetry install
+      # Both packages install into the same folder, so only one can be present
+      - name: Replace django-stubs with django-types
+        run: |
+          poetry run pip uninstall -y django-stubs
+          poetry run pip install django-types
+      - name: Test with pytest
+        run: poetry run pytest --showlocals -vvv --no-cov tests/typecheckers
   publish:
     runs-on: ubuntu-latest
     needs:
       - lint
       - tests
+      - typecheck-django-types
     if: >
       needs.lint.result == 'success' &&
       needs.tests.result == 'success' &&
+      needs.typecheck-django-types.result == 'success' &&
       github.event.action == 'released'
     steps:
       - uses: actions/checkout@v4

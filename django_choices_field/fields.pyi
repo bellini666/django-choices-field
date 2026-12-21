@@ -19,12 +19,13 @@ _ValidatorCallable: TypeAlias = Callable[..., None]
 _ErrorMessagesToOverride: TypeAlias = dict[str, Any]
 
 _C = TypeVar("_C", bound=TextChoices | None)
+_CE = TypeVar("_CE", bound=TextChoices)
 
 class TextChoicesField(Field[_C, _C], Generic[_C]):
     choices_enum: type[_C]
     @overload
-    def __new__(
-        cls,
+    def __init__(
+        self,
         choices_enum: type[_C],
         verbose_name: StrOrPromise | None = ...,
         name: str | None = ...,
@@ -51,11 +52,11 @@ class TextChoicesField(Field[_C, _C], Generic[_C]):
         recursive: bool = ...,
         allow_files: bool = ...,
         allow_folders: bool = ...,
-    ) -> TextChoicesField[_C]: ...
+    ) -> None: ...
     @overload
-    def __new__(
-        cls,
-        choices_enum: type[_C],
+    def __init__(
+        self: TextChoicesField[_CE | None],
+        choices_enum: type[_CE],
         verbose_name: StrOrPromise | None = ...,
         name: str | None = ...,
         primary_key: bool = ...,
@@ -64,7 +65,7 @@ class TextChoicesField(Field[_C, _C], Generic[_C]):
         blank: bool = ...,
         null: Literal[True] = ...,
         db_index: bool = ...,
-        default: _C | Callable[[], _C] | None = ...,
+        default: _CE | Callable[[], _CE | None] | None = ...,
         editable: bool = ...,
         auto_created: bool = ...,
         serialize: bool = ...,
@@ -81,15 +82,16 @@ class TextChoicesField(Field[_C, _C], Generic[_C]):
         recursive: bool = ...,
         allow_files: bool = ...,
         allow_folders: bool = ...,
-    ) -> TextChoicesField[_C | None]: ...
+    ) -> None: ...
 
 _I = TypeVar("_I", bound=IntegerChoices | None)
+_IE = TypeVar("_IE", bound=IntegerChoices)
 
 class IntegerChoicesField(Field[_I, _I], Generic[_I]):
     choices_enum: type[_I]
     @overload
-    def __new__(
-        cls,
+    def __init__(
+        self,
         choices_enum: type[_I],
         verbose_name: StrOrPromise | None = ...,
         name: str | None = ...,
@@ -116,11 +118,11 @@ class IntegerChoicesField(Field[_I, _I], Generic[_I]):
         recursive: bool = ...,
         allow_files: bool = ...,
         allow_folders: bool = ...,
-    ) -> IntegerChoicesField[_I]: ...
+    ) -> None: ...
     @overload
-    def __new__(
-        cls,
-        choices_enum: type[_I],
+    def __init__(
+        self: IntegerChoicesField[_IE | None],
+        choices_enum: type[_IE],
         verbose_name: StrOrPromise | None = ...,
         name: str | None = ...,
         primary_key: bool = ...,
@@ -129,7 +131,7 @@ class IntegerChoicesField(Field[_I, _I], Generic[_I]):
         blank: bool = ...,
         null: Literal[True] = ...,
         db_index: bool = ...,
-        default: _I | Callable[[], _I] | None = ...,
+        default: _IE | Callable[[], _IE | None] | None = ...,
         editable: bool = ...,
         auto_created: bool = ...,
         serialize: bool = ...,
@@ -146,15 +148,16 @@ class IntegerChoicesField(Field[_I, _I], Generic[_I]):
         recursive: bool = ...,
         allow_files: bool = ...,
         allow_folders: bool = ...,
-    ) -> IntegerChoicesField[_I | None]: ...
+    ) -> None: ...
 
 _IF = TypeVar("_IF", bound=IntegerChoicesFlag | None)
+_IFE = TypeVar("_IFE", bound=IntegerChoicesFlag)
 
 class IntegerChoicesFlagField(Field[_IF, _IF], Generic[_IF]):
     choices_enum: type[_IF]
     @overload
-    def __new__(
-        cls,
+    def __init__(
+        self,
         choices_enum: type[_IF],
         verbose_name: StrOrPromise | None = ...,
         name: str | None = ...,
@@ -181,11 +184,11 @@ class IntegerChoicesFlagField(Field[_IF, _IF], Generic[_IF]):
         recursive: bool = ...,
         allow_files: bool = ...,
         allow_folders: bool = ...,
-    ) -> IntegerChoicesFlagField[_IF]: ...
+    ) -> None: ...
     @overload
-    def __new__(
-        cls,
-        choices_enum: type[_IF],
+    def __init__(
+        self: IntegerChoicesFlagField[_IFE | None],
+        choices_enum: type[_IFE],
         verbose_name: StrOrPromise | None = ...,
         name: str | None = ...,
         primary_key: bool = ...,
@@ -194,7 +197,7 @@ class IntegerChoicesFlagField(Field[_IF, _IF], Generic[_IF]):
         blank: bool = ...,
         null: Literal[True] = ...,
         db_index: bool = ...,
-        default: _IF | Callable[[], _IF] | None = ...,
+        default: _IFE | Callable[[], _IFE | None] | None = ...,
         editable: bool = ...,
         auto_created: bool = ...,
         serialize: bool = ...,
@@ -211,4 +214,4 @@ class IntegerChoicesFlagField(Field[_IF, _IF], Generic[_IF]):
         recursive: bool = ...,
         allow_files: bool = ...,
         allow_folders: bool = ...,
-    ) -> IntegerChoicesFlagField[_IF | None]: ...
+    ) -> None: ...

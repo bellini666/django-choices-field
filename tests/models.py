@@ -1,5 +1,4 @@
 import enum
-import sys
 
 from django.db import models
 from django.utils.translation import gettext_lazy as _
@@ -30,44 +29,44 @@ class MyModel(models.Model):
 
     class IntegerFlagEnum(IntegerChoicesFlag):
         IF_FOO = (
-            enum.auto() if sys.version_info >= (3, 11) else 1,
+            enum.auto(),
             "IF Foo Description",  # type: ignore
         )
         IF_BAR = (
-            enum.auto() if sys.version_info >= (3, 11) else 2,
+            enum.auto(),
             "IF Bar Description",  # type: ignore
         )
         IF_BIN = (
-            enum.auto() if sys.version_info >= (3, 11) else 4,
+            enum.auto(),
             "IF Bin Description",  # type: ignore
         )
 
     class IntegerFlagEnumTranslated(IntegerChoicesFlag):
         IF_FOO = (
-            enum.auto() if sys.version_info >= (3, 11) else 1,
+            enum.auto(),
             _("IF Foo Description"),  # type: ignore
         )
         IF_BAR = (
-            enum.auto() if sys.version_info >= (3, 11) else 2,
+            enum.auto(),
             _("IF Bar Description"),  # type: ignore
         )
         IF_BIN = (
-            enum.auto() if sys.version_info >= (3, 11) else 4,
+            enum.auto(),
             _("IF Bin Description"),  # type: ignore
         )
 
     class IntegerFlagEnumWithEmptyStateLabel(IntegerChoicesFlag):
         __empty__ = "This is the label for the flag empty value"
         IF_FOO = (
-            enum.auto() if sys.version_info >= (3, 11) else 1,
+            enum.auto(),
             "IF Foo Description",  # type: ignore
         )
         IF_BAR = (
-            enum.auto() if sys.version_info >= (3, 11) else 2,
+            enum.auto(),
             "IF Bar Description",  # type: ignore
         )
         IF_BIN = (
-            enum.auto() if sys.version_info >= (3, 11) else 4,
+            enum.auto(),
             "IF Bin Description",  # type: ignore
         )
 
