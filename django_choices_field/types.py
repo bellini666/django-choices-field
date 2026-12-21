@@ -1,11 +1,7 @@
 import enum
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Self
 
 from django.db import models
-from typing_extensions import Self
-
-if TYPE_CHECKING:
-    import sys
 
 
 class IntegerChoicesFlag(models.IntegerChoices, enum.Flag):
@@ -21,7 +17,6 @@ class IntegerChoicesFlag(models.IntegerChoices, enum.Flag):
 
         def __invert__(self) -> Self: ...
 
-        if sys.version_info >= (3, 11):
-            __ror__ = __or__
-            __rand__ = __and__
-            __rxor__ = __xor__
+        __ror__ = __or__
+        __rand__ = __and__
+        __rxor__ = __xor__

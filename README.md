@@ -65,8 +65,6 @@ assert isinstance(obj.integer_field, MyModel.IntegerFlagEnum)
 assert obj.flag_field == 3
 ```
 
-NOTE: The `IntegerChoicesFlag` requires python 3.11+ to work properly.
-
 ## License
 
 This project is licensed under MIT licence (see `LICENSE` for more info)

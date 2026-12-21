@@ -216,10 +216,9 @@ def test_field_types(subtests: pytest.Subtests):
 
 
 USAGE_CODE = """
-from typing import Generic, TypeVar
+from typing import Generic, TypeVar, assert_type
 
 from django.db import models
-from typing_extensions import assert_type
 
 from django_choices_field import IntegerChoicesField, TextChoicesField
 from django_choices_field.fields import IntegerChoicesFlagField

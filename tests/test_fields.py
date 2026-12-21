@@ -1,5 +1,3 @@
-import sys
-
 import pytest
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.db import models
@@ -136,7 +134,6 @@ def test_created_value_integer_flag():
     assert m.if_field_nullable is None
 
 
-@pytest.mark.skipif(sys.version_info < (3, 11), reason="Requires Python 3.11+ to work properly")
 def test_created_value_integer_flag_multiple():
     m = MyModel(if_field=MyModel.IntegerFlagEnum.IF_BAR | MyModel.IntegerFlagEnum.IF_BIN)
     assert isinstance(m.if_field, MyModel.IntegerFlagEnum)
@@ -174,7 +171,6 @@ def test_set_value_integer_flag(db):
     m.save()
 
 
-@pytest.mark.skipif(sys.version_info < (3, 11), reason="Requires Python 3.11+ to work properly")
 def test_set_value_integer_flag_multiple(db):
     m = MyModel()
     assert isinstance(m.if_field, MyModel.IntegerFlagEnum)
@@ -272,8 +268,7 @@ def test_set_wrong_value_integer_flag(v, db):
         with pytest.raises(ValidationError) as exc:
             m.save()
 
-        cname = "flag" if sys.version_info >= (3, 11) else "enum"
-        assert list(exc.value) == [f"“{v}” must be a subclass of <{cname} 'IntegerFlagEnum'>."]
+        assert list(exc.value) == [f"“{v}” must be a subclass of <flag 'IntegerFlagEnum'>."]
     else:
         m = MyModel()
         m.if_field = v
